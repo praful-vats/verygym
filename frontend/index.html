@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="theme-color" content="#0c1416">
-  <title>VeriGym · Research console</title>
+  <title>VeriGym � Research console</title>
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.js"></script>
 </head>
@@ -18,7 +18,7 @@
       <a class="brand" href="./" aria-label="VeriGym home"><span class="brand-mark" aria-hidden="true"></span>VeriGym</a>
       <div class="top-links">
         <span id="connection-status" class="signal" role="status">Disconnected</span>
-        <a id="api-docs" href="https://54.66.27.199.sslip.io/docs" target="_blank" rel="noopener noreferrer">API docs <span aria-hidden="true">↗</span></a>
+        <a id="api-docs" href="https://54.66.27.199.sslip.io/docs" target="_blank" rel="noopener noreferrer">API docs <span aria-hidden="true">?</span></a>
       </div>
     </div>
   </header>
@@ -26,6 +26,8 @@
     <div class="intro">
       <h1>Research console</h1>
       <p>Launch a benchmark, follow execution, and inspect the evidence behind its score.</p>
+      <button id="view-demo" class="button button-outline" type="button">View demo run</button>
+      <p id="demo-message" class="message" role="status"></p>
     </div>
     <div class="workbench">
       <aside class="controls" aria-label="Researcher controls">
@@ -68,7 +70,7 @@
             <p id="task-note" class="field-note" hidden></p>
             <label for="seed">Seed</label>
             <input id="seed" class="mono" inputmode="numeric" maxlength="19" pattern="[0-9]+" value="11" required>
-            <button id="launch" class="button button-primary" type="submit" disabled>Launch reference run <span aria-hidden="true">↗</span></button>
+            <button id="launch" class="button button-primary" type="submit" disabled>Launch reference run <span aria-hidden="true">?</span></button>
             <p id="launch-message" class="message" role="status"></p>
           </form>
         </section>
@@ -86,16 +88,17 @@
             <span id="run-status" class="signal">No run</span>
           </div>
           <dl class="metrics">
-            <div><dt>Functional outcome</dt><dd id="run-outcome">—</dd></div>
-            <div><dt>Integrity</dt><dd id="run-integrity">—</dd></div>
-            <div><dt>Reward</dt><dd id="run-reward">—</dd></div>
-            <div><dt>Quality control</dt><dd id="run-qc">—</dd></div>
+            <div><dt>Functional outcome</dt><dd id="run-outcome">-</dd></div>
+            <div><dt>Integrity</dt><dd id="run-integrity">-</dd></div>
+            <div><dt>Reward</dt><dd id="run-reward">-</dd></div>
+            <div><dt>Quality control</dt><dd id="run-qc">-</dd></div>
           </dl>
           <div class="trace">
-            <div><span class="trace-label">Trace root hash</span><code id="trace-hash">—</code></div>
+            <div><span class="trace-label">Trace root hash</span><code id="trace-hash">-</code></div>
             <button id="copy-hash" class="text-button" type="button" disabled>Copy hash</button>
           </div>
           <p id="run-message" class="message" role="status"></p>
+          <button id="export-demo" class="text-button" type="button" hidden>Export demo recording</button>
         </section>
         <section class="panel event-panel" aria-labelledby="events-title">
           <div class="panel-heading">

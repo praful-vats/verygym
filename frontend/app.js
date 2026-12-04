@@ -121,7 +121,7 @@ function boot() {
   let launchAttempt;
   let histories = new Map();
 
-  const named = value => value ? String(value).replaceAll("_", " ") : "—";
+  const named = value => value ? String(value).replaceAll("_", " ") : "-";
   const pathPart = value => encodeURIComponent(String(value));
   const abortView = () => view?.controller.abort();
   const isCurrent = current => connection === current && !current.signal.aborted;
@@ -216,7 +216,7 @@ function boot() {
     tasks = taskList;
     selectOptions($("project"), "Select a project", projects, item => item.id, item => item.name, projects[0]?.id);
     selectOptions($("task"), "Select a benchmark", tasks, item => item.task_id,
-      item => item.task_id + " · " + item.title, tasks.find(item => item.task_id === "VG001")?.task_id);
+      item => item.task_id + " � " + item.title, tasks.find(item => item.task_id === "VG001")?.task_id);
     ready = true;
     storageWrite(backend, current.token);
     $("auth-form").hidden = true;
@@ -241,7 +241,7 @@ function boot() {
       if (!isCurrent(current) || $("project").value !== projectId) return;
       histories = new Map(runs.map(run => [run.run_id, run]));
       selectOptions($("history"), runs.length ? "Select a run" : "No runs yet", runs, run => run.run_id,
-        run => run.run_id.slice(0, 8) + " · " + named(run.status), selectedRun);
+        run => run.run_id.slice(0, 8) + " � " + named(run.status), selectedRun);
       field("history-message");
     } catch (error) {
       if (isCurrent(current) && $("project").value === projectId && !expire(current, error)) {
@@ -258,11 +258,12 @@ function boot() {
       status === "completed" ? "success" : terminalStatuses.has(status) ? "error" : status ? "active" : "");
     field("run-outcome", named(run?.functional_outcome), run?.functional_outcome === "pass" ? "success" : run?.functional_outcome === "fail" ? "error" : "");
     field("run-integrity", named(run?.integrity_outcome), run?.integrity_outcome === "fail" ? "error" : "");
-    field("run-reward", Number.isFinite(run?.reward) ? String(run.reward) : "—");
+    field("run-reward", Number.isFinite(run?.reward) ? String(run.reward) : "-");
     field("run-qc", named(run?.qc_disposition));
-    field("trace-hash", run?.trace_root_hash || "—");
+    field("trace-hash", run?.trace_root_hash || "-");
     $("copy-hash").disabled = !run?.trace_root_hash;
-    field("run-message", run?.failure_code ? "Run error · " + named(run.failure_code) : "",
+    $("export-demo").hidden = view?.demo || run?.status !== "completed" || !run?.trace_root_hash;
+    field("run-message", run?.failure_code ? "Run error � " + named(run.failure_code) : "",
       run?.failure_code ? "error" : "");
   }
 
@@ -290,7 +291,7 @@ function boot() {
     if (!isWatching(runView) || event.run_id !== runView.run.run_id ||
         !Number.isSafeInteger(event.sequence) || event.sequence <= runView.cursor) return;
     runView.cursor = event.sequence;
-    if (event.event_type === "RUN_STATE_CHANGED" && typeof event.payload?.status === "string") {
+    if (!runView.demo && event.event_type === "RUN_STATE_CHANGED" && typeof event.payload?.status === "string") {
       runView.run.status = event.payload.status;
       renderRun();
     }
@@ -403,6 +404,70 @@ function boot() {
     void watchRun(view);
   }
 
+  $("view-demo").addEventListener("click", async () => {
+    field("demo-message", "Loading recording.");
+    try {
+      const response = await fetch("./demo-run.json");
+      if (!response.ok) throw new Error("Recording unavailable");
+      const { run, events } = await response.json();
+      if (run.run_id !== "vg001-demo" || run.status !== "completed" || !Array.isArray(events) || !events.length) {
+        throw new Error("Invalid recording");
+      }
+      abortView();
+      const controller = new AbortController();
+      view = { run, connection, controller, signal: controller.signal, cursor: -1, demo: true };
+      clearEvents(true);
+      renderRun();
+      for (const event of events) recordEvent(view, event);
+      field("run-subtitle", "VG001 � Public recording");
+      field("stream-status", "Recorded");
+      field("demo-message");
+      $("run-title").scrollIntoView({ block: "start" });
+    } catch {
+      field("demo-message", "A public VG001 recording is not available yet.", "error");
+    }
+  });
+
+  $("export-demo").addEventListener("click", async () => {
+    const current = view;
+    if (!current || current.demo || current.run.status !== "completed") return;
+    $("export-demo").disabled = true;
+    try {
+      const run = current.run;
+      const events = [];
+      let cursor = -1;
+      for (;;) {
+        const page = await apiRequest(current.connection, current.path + "/events?limit=100&after=" + cursor,
+          { signal: current.signal });
+        if (!isWatching(current)) return;
+        for (const event of page) {
+          if (!Number.isSafeInteger(event.sequence) || event.sequence <= cursor) throw new Error("Invalid event order");
+          cursor = event.sequence;
+          events.push({
+            run_id: "vg001-demo", sequence: cursor, event_type: event.event_type, actor: event.actor,
+          });
+        }
+        if (page.length < 100) break;
+      }
+      const recording = { run: {
+        run_id: "vg001-demo", status: run.status, reward: run.reward, trace_root_hash: run.trace_root_hash,
+        functional_outcome: run.functional_outcome, integrity_outcome: run.integrity_outcome,
+        qc_disposition: run.qc_disposition,
+      }, events };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(recording, null, 2)], { type: "application/json" }));
+      const download = document.createElement("a");
+      download.href = url;
+      download.download = "demo-run.json";
+      download.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      field("run-message", "Demo recording exported.", "success");
+    } catch (error) {
+      if (isWatching(current) && !expire(current.connection, error)) field("run-message", displayError(error), "error");
+    } finally {
+      $("export-demo").disabled = false;
+    }
+  });
+
   $("backend-form").addEventListener("submit", event => {
     event.preventDefault();
     try {
@@ -458,7 +523,7 @@ function boot() {
   });
 
   $("project").addEventListener("change", () => {
-    $("history").replaceChildren(new Option("Loading runs…", ""));
+    $("history").replaceChildren(new Option("Loading runs.", ""));
     $("history").disabled = true;
     histories.clear();
     refreshControls();
@@ -479,7 +544,7 @@ function boot() {
     const taskId = $("task").value;
     launching = true;
     refreshControls();
-    field("launch-message", "Creating seeded instance…");
+    field("launch-message", "Creating seeded instance.");
     try {
       const body = seedBody($("seed").value);
       const intent = projectId + "/" + taskId + "/" + body;
@@ -487,7 +552,7 @@ function boot() {
       const key = launchAttempt.key;
       const instance = await apiRequest(current, "/tasks/" + pathPart(taskId) + "/instances", { method: "POST", body });
       if (!isCurrent(current)) return;
-      field("launch-message", "Queueing reference run…");
+      field("launch-message", "Queueing reference run.");
       const query = new URLSearchParams({ project_id: projectId });
       const run = await apiRequest(current, "/runs?" + query, {
         method: "POST",

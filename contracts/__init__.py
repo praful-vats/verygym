@@ -1,0 +1,1 @@
+"""Versioned VeriGym contracts."""

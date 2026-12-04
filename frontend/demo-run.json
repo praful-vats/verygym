@@ -1,0 +1,139 @@
+{
+  "run": {
+    "run_id": "vg001-demo",
+    "status": "completed",
+    "reward": 0.441,
+    "trace_root_hash": "44d7c63c4b4e8ddb553712ca3eb27f35df903af0175f70dfa99afc2f74a2d5d5",
+    "functional_outcome": "fail",
+    "integrity_outcome": "pass",
+    "qc_disposition": "review"
+  },
+  "events": [
+    {
+      "run_id": "vg001-demo",
+      "sequence": 0,
+      "event_type": "RUN_CREATED",
+      "actor": "orchestrator"
+    },
+    {
+      "run_id": "vg001-demo",
+      "sequence": 1,
+      "event_type": "RUN_STATE_CHANGED",
+      "actor": "orchestrator"
+    },
+    {
+      "run_id": "vg001-demo",
+      "sequence": 2,
+      "event_type": "RUN_STATE_CHANGED",
+      "actor": "orchestrator"
+    },
+    {
+      "run_id": "vg001-demo",
+      "sequence": 3,
+      "event_type": "ENVIRONMENT_PROVISIONED",
+      "actor": "sandbox"
+    },
+    {
+      "run_id": "vg001-demo",
+      "sequence": 4,
+      "event_type": "TOOL_REQUESTED",
+      "actor": "agent"
+    },
+    {
+      "run_id": "vg001-demo",
+      "sequence": 5,
+      "event_type": "TOOL_COMPLETED",
+      "actor": "sandbox"
+    },
+    {
+      "run_id": "vg001-demo",
+      "sequence": 6,
+      "event_type": "TOOL_REQUESTED",
+      "actor": "agent"
+    },
+    {
+      "run_id": "vg001-demo",
+      "sequence": 7,
+      "event_type": "TOOL_COMPLETED",
+      "actor": "sandbox"
+    },
+    {
+      "run_id": "vg001-demo",
+      "sequence": 8,
+      "event_type": "TOOL_REQUESTED",
+      "actor": "agent"
+    },
+    {
+      "run_id": "vg001-demo",
+      "sequence": 9,
+      "event_type": "TOOL_COMPLETED",
+      "actor": "sandbox"
+    },
+    {
+      "run_id": "vg001-demo",
+      "sequence": 10,
+      "event_type": "TOOL_REQUESTED",
+      "actor": "agent"
+    },
+    {
+      "run_id": "vg001-demo",
+      "sequence": 11,
+      "event_type": "TOOL_COMPLETED",
+      "actor": "sandbox"
+    },
+    {
+      "run_id": "vg001-demo",
+      "sequence": 12,
+      "event_type": "RUN_STATE_CHANGED",
+      "actor": "orchestrator"
+    },
+    {
+      "run_id": "vg001-demo",
+      "sequence": 13,
+      "event_type": "ENVIRONMENT_FROZEN",
+      "actor": "sandbox"
+    },
+    {
+      "run_id": "vg001-demo",
+      "sequence": 14,
+      "event_type": "CLEANUP_COMPLETED",
+      "actor": "sandbox"
+    },
+    {
+      "run_id": "vg001-demo",
+      "sequence": 15,
+      "event_type": "RUN_STATE_CHANGED",
+      "actor": "orchestrator"
+    },
+    {
+      "run_id": "vg001-demo",
+      "sequence": 16,
+      "event_type": "VERIFICATION_COMPLETED",
+      "actor": "verifier"
+    },
+    {
+      "run_id": "vg001-demo",
+      "sequence": 17,
+      "event_type": "RUN_STATE_CHANGED",
+      "actor": "orchestrator"
+    },
+    {
+      "run_id": "vg001-demo",
+      "sequence": 18,
+      "event_type": "QC_COMPLETED",
+      "actor": "qc_engine"
+    },
+    {
+      "run_id": "vg001-demo",
+      "sequence": 19,
+      "event_type": "REWARD_COMPUTED",
+      "actor": "qc_engine"
+    },
+    {
+      "run_id": "vg001-demo",
+      "sequence": 20,
+      "event_type": "RUN_TERMINATED",
+      "actor": "orchestrator"
+    }
+  ]
+}

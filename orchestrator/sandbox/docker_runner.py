@@ -20,7 +20,7 @@ from orchestrator.events.hash_chain import canonical_hash
 from orchestrator.sandbox.isolation import (
     CPU, MEMORY_BYTES, PIDS_LIMIT, TMPFS_LIMIT, UID, WORKSPACE_LIMIT, assert_container, check_daemon,
 )
-from orchestrator.sandbox.safe_archive import read_single_file, single_file_archive
+from orchestrator.sandbox.workspace_io import decode_read, read_command, write_command
 from tasks.catalog.VG001_n_plus_one.fixtures import generate, private_workloads
 from tasks.registry import candidate_source
 
@@ -213,21 +213,10 @@ class DockerRunner:
         raise RuntimeError("benchmark PostgreSQL did not become ready")
 
     def _write(self, container: Any, name: str, source: bytes) -> None:
-        if not container.put_archive("/workspace", single_file_archive(name, source)):
-            raise RuntimeError("unable to load bounded workspace file")
+        self._execute(container, write_command(name, source))
 
-    @staticmethod
-    def _read(container: Any, name: str) -> bytes:
-        maximum = 131072
-        chunks, metadata = container.get_archive(f"/workspace/{name}", chunk_size=16384)
-        if metadata["size"] > maximum:
-            raise RuntimeError("workspace file too large")
-        archive = bytearray()
-        for chunk in chunks:
-            archive.extend(chunk)
-            if len(archive) > maximum + 10240:
-                raise RuntimeError("workspace archive too large")
-        return read_single_file(bytes(archive), name, maximum)
+    def _read(self, container: Any, name: str) -> bytes:
+        return decode_read(self._execute(container, read_command(name)))
 
     def _serve(self, run: str, network: str, source: bytes, dsn: str, probe: Any) -> Any:
         service = self._candidate(

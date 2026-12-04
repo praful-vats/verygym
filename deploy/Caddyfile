@@ -1,0 +1,26 @@
+{$VERIGYM_PUBLIC_HOST} {
+	@pages {
+		path /api/v1/*
+		header Origin {$VERIGYM_FRONTEND_ORIGIN}
+	}
+	@pagesPreflight {
+		method OPTIONS
+		path /api/v1/*
+		header Origin {$VERIGYM_FRONTEND_ORIGIN}
+		header Access-Control-Request-Method *
+	}
+
+	header /api/v1/* +Vary Origin
+	header @pages {
+		Access-Control-Allow-Origin {$VERIGYM_FRONTEND_ORIGIN}
+		Access-Control-Expose-Headers X-Request-ID
+	}
+	header @pagesPreflight {
+		Access-Control-Allow-Methods "GET, POST, OPTIONS"
+		Access-Control-Allow-Headers "Authorization, Content-Type, Last-Event-ID"
+		Access-Control-Max-Age 600
+	}
+
+	respond @pagesPreflight 204
+	reverse_proxy api:8400
+}

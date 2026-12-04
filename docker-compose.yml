@@ -77,7 +77,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 15
-    networks: [control, runner]
+    networks: [control, runner, ingress]
   worker:
     <<: *control
     command: ["python", "-m", "orchestrator.workers.execution_worker"]
@@ -90,11 +90,31 @@ services:
       redis: {condition: service_healthy}
     volumes: ["artifacts:/artifacts"]
     networks: [control, runner]
+  caddy:
+    image: ${VERIGYM_CADDY_IMAGE:-caddy:2-alpine}
+    profiles: [https]
+    restart: unless-stopped
+    environment:
+      VERIGYM_PUBLIC_HOST: ${VERIGYM_PUBLIC_HOST:-localhost}
+      VERIGYM_FRONTEND_ORIGIN: ${VERIGYM_FRONTEND_ORIGIN:-https://praful-vats.github.io}
+    depends_on:
+      api: {condition: service_healthy}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [ingress, edge]
 volumes:
   artifacts:
   metadata:
+  caddy_data:
+  caddy_config:
 networks:
   control:
     internal: true
   runner:
     internal: true
+  ingress:
+    internal: true
+  edge:

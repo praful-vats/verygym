@@ -1,0 +1,57 @@
+name: Deploy researcher console
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test backend
+        run: |
+          python -m pip install . pytest
+          python -m pytest tests/unit tests/security -q
+      - name: Test frontend
+        run: node --test tests/frontend/*.test.mjs
+      - name: Validate Caddy configuration
+        run: |
+          docker run --rm \
+            -e VERIGYM_PUBLIC_HOST=54.66.27.199.sslip.io \
+            -e VERIGYM_FRONTEND_ORIGIN=https://praful-vats.github.io \
+            -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" \
+            caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: frontend
+      - uses: actions/deploy-pages@v4
+        id: deployment

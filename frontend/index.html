@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Launch VeriGym benchmarks and inspect their run evidence.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="theme-color" content="#0c1416">
+  <title>VeriGym · Research console</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-bar">
+      <a class="brand" href="./" aria-label="VeriGym home"><span class="brand-mark" aria-hidden="true"></span>VeriGym</a>
+      <div class="top-links">
+        <span id="connection-status" class="signal" role="status">Disconnected</span>
+        <a id="api-docs" href="https://54.66.27.199.sslip.io/docs" target="_blank" rel="noopener noreferrer">API docs <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </header>
+  <main class="layout">
+    <div class="intro">
+      <h1>Research console</h1>
+      <p>Launch a benchmark, follow execution, and inspect the evidence behind its score.</p>
+    </div>
+    <div class="workbench">
+      <aside class="controls" aria-label="Researcher controls">
+        <section class="panel" aria-labelledby="connection-title">
+          <div class="panel-heading"><h2 id="connection-title">Connection</h2><button id="disconnect" class="text-button" type="button" hidden>Disconnect</button></div>
+          <form id="backend-form" class="form-stack">
+            <label for="backend">Backend URL</label>
+            <div class="inline-form">
+              <input id="backend" type="url" value="https://54.66.27.199.sslip.io" spellcheck="false" required>
+              <button class="button button-quiet" type="submit">Apply</button>
+            </div>
+          </form>
+          <form id="auth-form" class="form-stack auth-form">
+            <fieldset class="auth-switch">
+              <legend class="sr-only">Authentication method</legend>
+              <label><input type="radio" name="auth-mode" value="login" checked> Sign in</label>
+              <label><input type="radio" name="auth-mode" value="token"> Bearer token</label>
+            </fieldset>
+            <div id="login-fields" class="form-stack">
+              <label for="email">Researcher email</label>
+              <input id="email" type="email" autocomplete="username" placeholder="you@example.com" required>
+              <label for="password">Password</label>
+              <input id="password" type="password" autocomplete="current-password" required>
+            </div>
+            <div id="token-fields" class="form-stack" hidden>
+              <label for="token">Access token</label>
+              <input id="token" type="password" autocomplete="off" spellcheck="false" required disabled>
+            </div>
+            <button id="auth-submit" class="button button-outline" type="submit">Sign in</button>
+          </form>
+          <p id="connection-message" class="message" role="status"></p>
+        </section>
+        <section class="panel" aria-labelledby="launch-title">
+          <div class="panel-heading"><h2 id="launch-title">Launch a run</h2></div>
+          <form id="launch-form" class="form-stack">
+            <label for="project">Project</label>
+            <select id="project" disabled><option value="">Connect to load projects</option></select>
+            <label for="task">Benchmark task</label>
+            <select id="task" disabled><option value="">Connect to load tasks</option></select>
+            <p id="task-note" class="field-note" hidden></p>
+            <label for="seed">Seed</label>
+            <input id="seed" class="mono" inputmode="numeric" maxlength="19" pattern="[0-9]+" value="11" required>
+            <button id="launch" class="button button-primary" type="submit" disabled>Launch reference run <span aria-hidden="true">↗</span></button>
+            <p id="launch-message" class="message" role="status"></p>
+          </form>
+        </section>
+        <section class="panel" aria-labelledby="history-title">
+          <div class="panel-heading"><h2 id="history-title">Recent runs</h2><button id="refresh-runs" class="text-button" type="button" disabled>Refresh</button></div>
+          <label class="sr-only" for="history">Select a recent run</label>
+          <select id="history" disabled><option value="">No runs loaded</option></select>
+          <p id="history-message" class="message" role="status"></p>
+        </section>
+      </aside>
+      <div class="run-column">
+        <section class="panel run-panel" aria-labelledby="run-title">
+          <div class="panel-heading">
+            <div><h2 id="run-title">Run overview</h2><p id="run-subtitle">Launch or select a run to review its results.</p></div>
+            <span id="run-status" class="signal">No run</span>
+          </div>
+          <dl class="metrics">
+            <div><dt>Functional outcome</dt><dd id="run-outcome">—</dd></div>
+            <div><dt>Integrity</dt><dd id="run-integrity">—</dd></div>
+            <div><dt>Reward</dt><dd id="run-reward">—</dd></div>
+            <div><dt>Quality control</dt><dd id="run-qc">—</dd></div>
+          </dl>
+          <div class="trace">
+            <div><span class="trace-label">Trace root hash</span><code id="trace-hash">—</code></div>
+            <button id="copy-hash" class="text-button" type="button" disabled>Copy hash</button>
+          </div>
+          <p id="run-message" class="message" role="status"></p>
+        </section>
+        <section class="panel event-panel" aria-labelledby="events-title">
+          <div class="panel-heading">
+            <div><h2 id="events-title">Event stream</h2><p id="event-summary">No events loaded</p></div>
+            <span id="stream-status" class="signal" role="status">Idle</span>
+          </div>
+          <div id="events-empty" class="empty">
+            <span class="pulse-mark" aria-hidden="true"></span>
+            <h3>No run selected</h3>
+            <p>Choose a recent run or launch VG001 to see its events here.</p>
+          </div>
+          <div id="event-browser" class="event-browser" hidden>
+            <ol id="events" class="events" aria-label="Run events"></ol>
+            <div class="event-detail">
+              <h3 id="event-title">Event details</h3>
+              <pre id="event-json" tabindex="0"></pre>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <noscript><p>This console requires JavaScript to connect to the VeriGym API.</p></noscript>
+  </main>
+</body>
+</html>

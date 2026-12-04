@@ -11,7 +11,14 @@
 - Alembic schema, database run-state constraints, an append-only event store, PostgreSQL job recovery and Redis notifications, filesystem artifact hashing, and the reference run worker.
 - Reward gating, QC disposition rules, CLI, development Compose configuration, and local component tests.
 
-The scripted reference profile is the only executable profile implemented. Its broker returns a batch of tool evidence. The runner is designed to fail closed if effective Docker isolation checks cannot be established. Successful reference execution and cleanup have yet to be observed.
+The scripted VG001 reference profile is the executable benchmark in this build. The broker returns tool evidence in a batch. The runner requires its configured Docker isolation preflight to pass.
+
+## EC2 and Pages
+
+- The operator reported strict preflight with `validated: true`, researcher bootstrap, and a successful `scripts/smoke.py` VG001 reference run on the Ubuntu EC2 deployment. The [API](https://54.66.27.199.sslip.io) and its [Swagger UI](https://54.66.27.199.sslip.io/docs) use HTTPS through Caddy.
+- The repository now declares `greenlet` for SQLAlchemy async operations and uses bounded base64 `exec_run` transfers to the writable `/workspace` tmpfs with a read-only container root. These changes capture the runtime fixes used on EC2.
+- The optional Compose `https` profile declares Caddy, certificate volumes, and CORS for the GitHub Pages origin. Switching the existing host from the manual proxy to this profile requires a deployment and a smoke test.
+- The static researcher console and Pages workflow target [https://praful-vats.github.io/verygym/](https://praful-vats.github.io/verygym/). Pages publication requires the GitHub Actions publishing source and a successful workflow run.
 
 ## Observed results
 
@@ -33,6 +40,6 @@ The hash-chain test requires the pinned dependency set. Developer metadata lists
 
 ## Remaining gates
 
-Milestone 1 still needs real PostgreSQL, Redis and Docker integration, dependency lockfiles, an observed reference execution, and general tool brokerage with authoritative per-step evidence. Milestones 2–5 still need the remaining catalog, snapshot and replay, broader verification and QC, export, the research UI, concurrency results, and campaigns. External paid-model evaluation and deployment are separate, outstanding validation gates.
+Milestone 1 still needs a full integration suite, dependency lockfiles, and general tool brokerage with authoritative per-step evidence. Milestones 2-5 still need the remaining catalog, snapshot and replay, broader verification and QC, export, concurrency results, and campaigns. External paid-model evaluation remains outstanding.
 
 Use the Linux commands in README.md and docs/ACCEPTANCE_TESTS.md to reproduce outstanding checks.

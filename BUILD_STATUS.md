@@ -20,6 +20,17 @@ The scripted VG001 reference profile is the executable benchmark in this build. 
 - The optional Compose `https` profile declares Caddy, certificate volumes, and CORS for the GitHub Pages origin. Switching the existing host from the manual proxy to this profile requires a deployment and a smoke test.
 - The static researcher console and Pages workflow target [https://praful-vats.github.io/verygym/](https://praful-vats.github.io/verygym/). Pages publication requires the GitHub Actions publishing source and a successful workflow run.
 
+## Deployment verification
+
+[GitHub Actions run 1](https://github.com/praful-vats/verygym/actions/runs/47280368976) verified the repository changes on Ubuntu.
+
+| Check | Result |
+| --- | --- |
+| `python -m pytest tests/unit tests/security -q` (Python 3.12) | 25 passed, 8 subtests passed. |
+| `node --test tests/frontend/*.test.mjs` | 5 passed. |
+| `caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile` | Valid configuration. |
+| GitHub Pages deploy | `configure-pages` returned HTTP 404 because Pages was disabled. Enable the GitHub Actions source in repository Pages settings and rerun deployment. |
+
 ## Observed results
 
 | Check | Result |

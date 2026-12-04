@@ -310,6 +310,10 @@ class DockerRunner:
             final_workspace.remove(force=True, v=True)
 
             self._serve(run, network, captured, app_dsn, query)
+            # Open the application's database connection before measuring query counts.
+            warmup = json.loads(self._execute(query, ["python", "-c", _FETCH, "/orders?limit=1"]))
+            if warmup["status"] != 200:
+                raise RuntimeError("benchmark database warmup failed")
             probes: list[Probe] = []
             for workload in private_workloads(seed, self.key):
                 previous = int(read_evidence()["query_count"])

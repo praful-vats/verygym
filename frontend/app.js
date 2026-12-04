@@ -216,7 +216,7 @@ function boot() {
     tasks = taskList;
     selectOptions($("project"), "Select a project", projects, item => item.id, item => item.name, projects[0]?.id);
     selectOptions($("task"), "Select a benchmark", tasks, item => item.task_id,
-      item => item.task_id + " � " + item.title, tasks.find(item => item.task_id === "VG001")?.task_id);
+      item => item.task_id + " - " + item.title, tasks.find(item => item.task_id === "VG001")?.task_id);
     ready = true;
     storageWrite(backend, current.token);
     $("auth-form").hidden = true;
@@ -241,7 +241,7 @@ function boot() {
       if (!isCurrent(current) || $("project").value !== projectId) return;
       histories = new Map(runs.map(run => [run.run_id, run]));
       selectOptions($("history"), runs.length ? "Select a run" : "No runs yet", runs, run => run.run_id,
-        run => run.run_id.slice(0, 8) + " � " + named(run.status), selectedRun);
+        run => run.run_id.slice(0, 8) + " - " + named(run.status), selectedRun);
       field("history-message");
     } catch (error) {
       if (isCurrent(current) && $("project").value === projectId && !expire(current, error)) {
@@ -263,7 +263,7 @@ function boot() {
     field("trace-hash", run?.trace_root_hash || "-");
     $("copy-hash").disabled = !run?.trace_root_hash;
     $("export-demo").hidden = view?.demo || run?.status !== "completed" || !run?.trace_root_hash;
-    field("run-message", run?.failure_code ? "Run error � " + named(run.failure_code) : "",
+    field("run-message", run?.failure_code ? "Run error - " + named(run.failure_code) : "",
       run?.failure_code ? "error" : "");
   }
 
@@ -419,7 +419,7 @@ function boot() {
       clearEvents(true);
       renderRun();
       for (const event of events) recordEvent(view, event);
-      field("run-subtitle", "VG001 � Public recording");
+      field("run-subtitle", "VG001 - Public recording");
       field("stream-status", "Recorded");
       field("demo-message");
       $("run-title").scrollIntoView({ block: "start" });

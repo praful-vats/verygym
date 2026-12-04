@@ -38,8 +38,6 @@ code, pre, .mono { font-family: var(--mono); }
 .site-bar { display: flex; justify-content: space-between; align-items: center; min-height: 66px; gap: 20px; }
 .brand, .top-links { display: flex; align-items: center; gap: 12px; }
 .brand { color: var(--text); font-size: 21px; font-weight: 700; letter-spacing: -.047em; text-decoration: none; }
-.brand-mark { width: 19px; height: 19px; display: inline-grid; place-items: center; border: 1px solid var(--jade); transform: rotate(45deg); }
-.brand-mark::before { content: ""; width: 7px; height: 7px; background: var(--jade); }
 .top-links { gap: 22px; font-size: 13px; }
 .top-links a { color: var(--muted); white-space: nowrap; }
 .top-links a:hover { color: var(--jade); }

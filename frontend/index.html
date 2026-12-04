@@ -6,19 +6,20 @@
   <meta name="description" content="Launch VeriGym benchmarks and inspect their run evidence.">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; object-src 'none'">
+        content="default-src 'self'; connect-src https: http://localhost:* http://127.0.0.1:*; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="theme-color" content="#0c1416">
-  <title>VeriGym � Research console</title>
+  <title>VeriGym - Research console</title>
+  <link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
   <header class="site-header">
     <div class="site-bar">
-      <a class="brand" href="./" aria-label="VeriGym home"><span class="brand-mark" aria-hidden="true"></span>VeriGym</a>
+      <a class="brand" href="./" aria-label="VeriGym home">VeriGym</a>
       <div class="top-links">
         <span id="connection-status" class="signal" role="status">Disconnected</span>
-        <a id="api-docs" href="https://54.66.27.199.sslip.io/docs" target="_blank" rel="noopener noreferrer">API docs <span aria-hidden="true">?</span></a>
+        <a id="api-docs" href="https://54.66.27.199.sslip.io/docs" target="_blank" rel="noopener noreferrer">API docs</a>
       </div>
     </div>
   </header>
@@ -70,7 +71,7 @@
             <p id="task-note" class="field-note" hidden></p>
             <label for="seed">Seed</label>
             <input id="seed" class="mono" inputmode="numeric" maxlength="19" pattern="[0-9]+" value="11" required>
-            <button id="launch" class="button button-primary" type="submit" disabled>Launch reference run <span aria-hidden="true">?</span></button>
+            <button id="launch" class="button button-primary" type="submit" disabled>Launch reference run </button>
             <p id="launch-message" class="message" role="status"></p>
           </form>
         </section>

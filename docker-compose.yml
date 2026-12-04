@@ -1,0 +1,100 @@
+x-control: &control
+  image: verigym/control:dev
+  build:
+    context: .
+    dockerfile: infra/docker/control.Dockerfile
+    args:
+      PYTHON_IMAGE: ${VERIGYM_PYTHON_IMAGE:?Set a verified Python repository digest}
+x-control-env: &control-env
+  VERIGYM_DATABASE_URL: postgresql+psycopg://verigym:${VERIGYM_DB_PASSWORD:?Set a URL-safe database password}@postgres/verigym
+  VERIGYM_REDIS_URL: redis://redis:6379/0
+  VERIGYM_BROKER_URL: http://broker:8401
+  VERIGYM_CATALOG_TOKEN: ${VERIGYM_CATALOG_TOKEN:?Set the catalog token}
+  VERIGYM_CANDIDATE_IMAGE: ${VERIGYM_CANDIDATE_IMAGE:?Build and identify the candidate image}
+  VERIGYM_ARTIFACT_DIRECTORY: /artifacts
+services:
+  postgres:
+    image: ${VERIGYM_POSTGRES_IMAGE:?Set a verified PostgreSQL repository digest}
+    environment:
+      POSTGRES_DB: verigym
+      POSTGRES_USER: verigym
+      POSTGRES_PASSWORD: ${VERIGYM_DB_PASSWORD}
+    volumes:
+      - metadata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "verigym", "-d", "verigym"]
+      interval: 4s
+      timeout: 3s
+      retries: 20
+    networks: [control]
+  redis:
+    image: ${VERIGYM_REDIS_IMAGE:?Set a verified Redis repository digest}
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction", "--save", ""]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 4s
+      timeout: 3s
+      retries: 20
+    networks: [control]
+  migrate:
+    <<: *control
+    command: ["alembic", "upgrade", "head"]
+    environment: *control-env
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [control]
+  broker:
+    <<: *control
+    command: ["uvicorn", "orchestrator.sandbox.broker:app", "--host", "0.0.0.0", "--port", "8401"]
+    environment:
+      VERIGYM_RUNNER_SCOPE: ${VERIGYM_RUNNER_SCOPE:?Set the unique runner scope}
+      VERIGYM_BROKER_TOKEN: ${VERIGYM_BROKER_TOKEN:?Set the broker token}
+      VERIGYM_CATALOG_TOKEN: ${VERIGYM_CATALOG_TOKEN}
+      VERIGYM_CHALLENGE_KEY: ${VERIGYM_CHALLENGE_KEY:?Set the hex challenge key}
+      VERIGYM_CANDIDATE_IMAGE: ${VERIGYM_CANDIDATE_IMAGE}
+      VERIGYM_BENCHMARK_POSTGRES: ${VERIGYM_POSTGRES_IMAGE}
+      VERIGYM_APPARMOR_PROFILE: ${VERIGYM_APPARMOR_PROFILE:-docker-default}
+    volumes:
+      - type: bind
+        source: ${VERIGYM_DOCKER_SOCKET:-/var/run/docker.sock}
+        target: /var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8401/health/live',timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    networks: [runner]
+  api:
+    <<: *control
+    environment: *control-env
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    ports: ["127.0.0.1:8400:8400"]
+    volumes: ["artifacts:/artifacts:ro"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8400/health/ready',timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    networks: [control, runner]
+  worker:
+    <<: *control
+    command: ["python", "-m", "orchestrator.workers.execution_worker"]
+    environment:
+      <<: *control-env
+      VERIGYM_BROKER_TOKEN: ${VERIGYM_BROKER_TOKEN}
+    depends_on:
+      broker: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    volumes: ["artifacts:/artifacts"]
+    networks: [control, runner]
+volumes:
+  artifacts:
+  metadata:
+networks:
+  control:
+    internal: true
+  runner:
+    internal: true
